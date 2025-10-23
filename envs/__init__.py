@@ -59,13 +59,37 @@ class Env(object):
         return self.validate_type(value, self.valid_types[var_type], key)
 
     def validate_type(self, value, klass, key):
-        if not klass:
-            return value
-        if klass in (validate_boolean, Decimal):
+        """TODO: Implement this function"""
+        try:
+            # If klass is None (string type), return as-is
+            if klass is None:
+                return value
+        
+            # If klass is a callable function (like validate_boolean)
+            if callable(klass) and klass not in (list, tuple, dict, int, float, Decimal):
+                return klass(value)
+        
+            # For collection types (list, tuple, dict), parse as Python literal
+            if klass in (list, tuple, dict):
+                try:
+                    # Use ast.literal_eval for safe evaluation of Python literals
+                    parsed_value = ast.literal_eval(value)
+                    # Ensure the parsed value is of the correct type
+                    if klass == list and not isinstance(parsed_value, list):
+                        raise ValueError("Expected list")
+                    elif klass == tuple and not isinstance(parsed_value, tuple):
+                        raise ValueError("Expected tuple")
+                    elif klass == dict and not isinstance(parsed_value, dict):
+                        raise ValueError("Expected dict")
+                    return parsed_value
+                except (ValueError, SyntaxError):
+                    raise ValueError(f"Cannot convert '{value}' to {klass.__name__}")
+        
+            # For basic types (int, float, Decimal), use the constructor
             return klass(value)
-        if isinstance(value, klass):
-            return value
-        return klass(ast.literal_eval(value))
+        
+        except (ValueError, TypeError) as e:
+            raise EnvsValueException(f'{key}: {str(e)}')
 
 
 env = Env()
