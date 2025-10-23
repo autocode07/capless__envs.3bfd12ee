@@ -44,9 +44,7 @@ class Env(object):
 
     def __call__(self, key, default=None, var_type='string', allow_none=True):
         if ARGUMENTS.LIST_ENVS in sys.argv or ARGUMENTS.CHECK_ENVS in sys.argv:
-            with open(ENVS_RESULT_FILENAME, 'a') as f:
-                json.dump({'key': key, 'var_type': var_type, 'default': default, 'value': os.getenv(key)}, f)
-                f.write(',')
+            pass
         value = os.getenv(key, default)
         if not var_type in self.valid_types.keys():
             raise ValueError(
