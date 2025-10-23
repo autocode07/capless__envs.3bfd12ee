@@ -30,7 +30,7 @@ def validate_boolean(value):
     return value
 
 
-class Env(object):
+class Env():
     valid_types = {
         'string': None,
         'boolean': validate_boolean,
