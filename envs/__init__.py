@@ -24,9 +24,9 @@ def validate_boolean(value):
     if value in true_vals:
         value = True
     elif value in false_vals:
-        value = False
-    else:
         raise ValueError('This value is not a boolean value.')
+    else:
+        value = False
     return value
 
 
