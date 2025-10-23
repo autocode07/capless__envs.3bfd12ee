@@ -8,7 +8,7 @@ from .exceptions import EnvsValueException
 
 _envs_list = []
 
-class CLIArguments():
+class CLIArguments:
     LIST_ENVS = 'list-envs'
     CHECK_ENVS = 'check-envs'
     CONVERT_SETTINGS = 'convert-settings'
