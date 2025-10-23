@@ -42,6 +42,15 @@ class Env(object):
         'decimal': Decimal
     }
 
+    def validate_type(self, value, klass, key):
+        if not klass:
+            return value
+        if klass in (validate_boolean, Decimal):
+            return klass(value)
+        if isinstance(value, klass):
+            return value
+        return klass(ast.literal_eval(value))
+
     def __call__(self, key, default=None, var_type='string', allow_none=True):
         if ARGUMENTS.LIST_ENVS in sys.argv or ARGUMENTS.CHECK_ENVS in sys.argv:
             with open(ENVS_RESULT_FILENAME, 'a') as f:
@@ -57,15 +66,6 @@ class Env(object):
                 raise EnvsValueException('{}: Environment Variable Not Set'.format(key))
             return value
         return self.validate_type(value, self.valid_types[var_type], key)
-
-    def validate_type(self, value, klass, key):
-        if not klass:
-            return value
-        if klass in (validate_boolean, Decimal):
-            return klass(value)
-        if isinstance(value, klass):
-            return value
-        return klass(ast.literal_eval(value))
 
 
 env = Env()
